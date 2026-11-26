@@ -19,9 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     needs: Dependances
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build image Docker
+        run: docker build -t imgsecure:1.0 .
+
       - name: Test Dockerfile
         run: |
-          echo "ecrire ici le scrypt de contrôle du Dockerfile"
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            imgsecure:1.0
   Deploy:
     runs-on: ubuntu-latest
     needs: Dockerfile
